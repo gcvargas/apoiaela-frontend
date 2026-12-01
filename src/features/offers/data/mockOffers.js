@@ -1,2 +1,6 @@
-// TODO: adicionar dados demonstrativos até a API de ofertas existir.
-export const mockOffers = [];
+export const mockOffers = [
+  { id: 'curso-empreendedorismo', title: 'Primeiros passos no empreendedorismo', institution: 'Instituto Caminhos', category: 'EDUCATION', type: 'Curso gratuito', mode: 'Online', description: 'Transforme uma ideia em um negócio com planejamento, confiança e propósito.', requirements: 'Mulheres a partir de 18 anos. Não é preciso experiência prévia.' },
+  { id: 'assistente-administrativa', title: 'Assistente administrativa', institution: 'Cooperativa Aurora', category: 'EMPLOYMENT', type: 'Vaga de emprego', mode: 'Híbrido', city: 'São Paulo', description: 'Apoie a organização de processos e desenvolva sua carreira em equipe.', requirements: 'Ensino médio completo e noções de informática.' },
+  { id: 'orientacao-juridica', title: 'Orientação jurídica para mulheres', institution: 'Rede Acolher', category: 'LEGAL', type: 'Serviço gratuito', mode: 'Online', description: 'Entenda seus direitos em um atendimento individual e sigiloso.', requirements: 'Atendimento por agendamento.' },
+  { id: 'mentoria', title: 'Seu próximo passo profissional', institution: 'Conexão Futuro', category: 'EMPLOYMENT', type: 'Mentoria', mode: 'Online', description: 'Construa um plano de carreira com orientação e troca de experiências.', requirements: 'Disponibilidade para quatro encontros.' },
+];

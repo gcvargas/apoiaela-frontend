@@ -1,30 +1,16 @@
-.page {
-  display: grid;
-  gap: var(--space-6);
-}
-
-.cards {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--space-4);
-}
-
-.card {
-  display: block;
-  padding: var(--space-4);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  color: var(--color-text);
-  background: var(--color-surface);
-  text-decoration: none;
-}
-
-.card:hover {
-  border-color: var(--color-primary);
-}
-
+.page { display: grid; gap: 2.5rem; }
+.hero, .themes, .cards { display: grid; gap: 1rem; }
+.hero h1 { font-size: clamp(2rem, 5vw, 3.4rem); line-height: 1.05; margin: .6rem 0 1.3rem; }
+.hero small { color: var(--color-primary); font-weight: 700; }
+.hero aside, .commitment, .callout { padding: 1.5rem; border-radius: var(--radius-lg); }
+.hero aside, .commitment { color: white; background: var(--color-primary-dark); }
+.hero aside a, .themes a, .actions a { display: block; padding: .7rem; border-radius: var(--radius-sm); text-decoration: none; }
+.hero aside a, .themes a { margin-block: .5rem; color: var(--color-primary-dark); background: white; border: 1px solid var(--color-border); }
+.actions { display: flex; flex-wrap: wrap; gap: .75rem; }
+.actions a { color: white; background: var(--color-primary); }
+.callout { background: var(--color-secondary); }
 @media (min-width: 48rem) {
-  .cards {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+  .hero { grid-template-columns: 3fr 2fr; align-items: center; gap: 3rem; }
+  .themes { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }

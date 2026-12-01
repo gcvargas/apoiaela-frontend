@@ -1,5 +1,5 @@
-/* TODO: estilos mobile-first do catálogo de oportunidades. */
-
-.page {
-  min-width: 0;
-}
+.page { composes: page from "../../../shared/styles/Catalog.module.css"; }
+.layout { composes: layout from "../../../shared/styles/Catalog.module.css"; }
+.grid { composes: grid from "../../../shared/styles/Catalog.module.css"; }
+.hero { composes: hero from "../../../shared/styles/Catalog.module.css"; }
+.card { composes: card from "../../../shared/styles/Catalog.module.css"; }

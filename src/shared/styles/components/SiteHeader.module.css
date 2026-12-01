@@ -20,3 +20,18 @@
   .brand { flex: 0 0 auto; }
   .navigation { overflow: visible; }
 }
+
+@media (max-width: 47.99rem) {
+  .navigation {
+    flex-wrap: wrap;
+    white-space: normal;
+    overflow: visible;
+  }
+
+  .navigation a,
+  .actions a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+  }
+}
