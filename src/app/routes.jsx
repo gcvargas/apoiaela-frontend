@@ -2,12 +2,14 @@ import { Route, Routes } from 'react-router-dom';
 import Layout from '../shared/components/Layout.jsx';
 import HomePage from './HomePage.jsx';
 import NotFoundPage from './NotFoundPage.jsx';
-import ApoioListPage from '../features/apoio/pages/ApoioListPage.jsx';
-import CatalogoPage from '../features/ofertas/pages/CatalogoPage.jsx';
-import MinhasOfertasPage from '../features/ofertas/pages/MinhasOfertasPage.jsx';
-import LoginPage from '../features/contas/pages/LoginPage.jsx';
-import CadastroPage from '../features/contas/pages/CadastroPage.jsx';
-import FilaModeracaoPage from '../features/moderacao/pages/FilaModeracaoPage.jsx';
+import SupportListPage from '../features/support/pages/SupportListPage.jsx';
+import SupportDetailPage from '../features/support/pages/SupportDetailPage.jsx';
+import OfferCatalogPage from '../features/offers/pages/OfferCatalogPage.jsx';
+import OfferDetailPage from '../features/offers/pages/OfferDetailPage.jsx';
+import MyOffersPage from '../features/offers/pages/MyOffersPage.jsx';
+import LoginPage from '../features/accounts/pages/LoginPage.jsx';
+import SignUpPage from '../features/accounts/pages/SignUpPage.jsx';
+import ModerationQueuePage from '../features/moderation/pages/ModerationQueuePage.jsx';
 
 export default function AppRoutes() {
   return (
@@ -15,18 +17,20 @@ export default function AppRoutes() {
       <Route element={<Layout />}>
         {/* Áreas públicas (RF01) */}
         <Route index element={<HomePage />} />
-        <Route path="apoio" element={<ApoioListPage />} />
-        <Route path="servicos-e-vagas" element={<CatalogoPage />} />
+        <Route path="apoio" element={<SupportListPage />} />
+        <Route path="apoio/:id" element={<SupportDetailPage />} />
+        <Route path="servicos-e-vagas" element={<OfferCatalogPage />} />
+        <Route path="servicos-e-vagas/:id" element={<OfferDetailPage />} />
 
         {/* Contas (RF09) */}
         <Route path="entrar" element={<LoginPage />} />
-        <Route path="cadastro" element={<CadastroPage />} />
+        <Route path="cadastro" element={<SignUpPage />} />
 
         {/* Área do ofertante (RF10, RF11) */}
-        <Route path="minhas-ofertas" element={<MinhasOfertasPage />} />
+        <Route path="minhas-ofertas" element={<MyOffersPage />} />
 
         {/* Área administrativa (RF12) */}
-        <Route path="moderacao" element={<FilaModeracaoPage />} />
+        <Route path="moderacao" element={<ModerationQueuePage />} />
 
         <Route path="*" element={<NotFoundPage />} />
       </Route>

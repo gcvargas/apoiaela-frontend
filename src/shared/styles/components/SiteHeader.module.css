@@ -1,0 +1,22 @@
+.header { background: var(--color-surface); border-bottom: 1px solid var(--color-border); }
+.inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  width: min(100% - 2rem, var(--content-width));
+  margin-inline: auto;
+  padding-block: var(--space-3);
+}
+.brand { flex: 1 0 100%; color: var(--color-primary); font-size: 1.25rem; font-weight: 700; text-decoration: none; }
+.navigation, .actions { display: flex; align-items: center; gap: var(--space-4); white-space: nowrap; }
+.navigation { max-width: 100%; overflow-x: auto; padding-block: var(--space-2); }
+.navigation a, .actions a { color: var(--color-muted); font-size: 0.875rem; text-decoration: none; }
+.navigation .active { color: var(--color-primary); text-decoration: underline; text-underline-offset: 0.35rem; }
+.actions { margin-left: auto; }
+.actions .signUp { padding: var(--space-2) var(--space-3); border-radius: var(--radius-sm); color: var(--color-surface); background: var(--color-primary); }
+@media (min-width: 48rem) {
+  .inner { flex-wrap: nowrap; justify-content: space-between; min-height: 4rem; }
+  .brand { flex: 0 0 auto; }
+  .navigation { overflow: visible; }
+}
