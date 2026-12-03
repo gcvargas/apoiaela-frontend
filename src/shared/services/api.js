@@ -1,6 +1,6 @@
 // Cliente HTTP para a API do backend (Spring Boot).
 // A URL base vem de VITE_API_URL (ver .env.example).
-export const API_URL = (import.meta.env.VITE_API_URL ?? 'http://localhost:8080/api').replace(/\/$/, '');
+export const API_URL = (import.meta.env.VITE_API_URL ?? (import.meta.env.DEV ? '/api' : 'http://localhost:8080/api')).replace(/\/$/, '');
 
 export async function apiFetch(path, { body, headers, ...options } = {}) {
   const response = await fetch(`${API_URL}${path}`, {
