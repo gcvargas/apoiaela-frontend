@@ -3,7 +3,7 @@ import { categories } from '../../support/categories.js';
 import OfferCard from '../components/OfferCard.jsx';
 import OfferFilters from '../components/OfferFilters.jsx';
 import { mockOffers } from '../data/mockOffers.js';
-import styles from '../styles/OfferCatalogPage.module.css';
+import { card, grid, hero, heroTitle, layout, page } from '../../../shared/styles/catalog.js';
 
 export default function OfferCatalogPage() {
   const [params, setParams] = useSearchParams();
@@ -25,15 +25,15 @@ export default function OfferCatalogPage() {
     setParams(next);
   }
 
-  return <section className={styles.page}>
-    <header className={styles.hero}><h1>Novas possibilidades para o seu caminho.</h1><p>Explore serviços, vagas e cursos que fortalecem sua autonomia.</p></header>
-    <div className={styles.layout}>
+  return <section className={page}>
+    <header className={hero}><h1 className={heroTitle}>Novas possibilidades para o seu caminho.</h1><p>Explore serviços, vagas e cursos que fortalecem sua autonomia.</p></header>
+    <div className={layout}>
       <OfferFilters key={params.toString()} params={params} offers={mockOffers} categories={categories}
-        className={styles.card} onSubmit={apply} onClear={() => setParams({})} />
+        className={card} onSubmit={apply} onClear={() => setParams({})} />
       <section>
         <h2>{offers.length} oportunidades encontradas</h2>
         {offers.length === 0 && <p role="status">Ainda não encontramos essa combinação. Tente remover um filtro ou buscar por outro termo.</p>}
-        <div className={styles.grid}>{offers.map((offer) => <OfferCard key={offer.id} offer={offer} />)}</div>
+        <div className={grid}>{offers.map((offer) => <OfferCard key={offer.id} offer={offer} />)}</div>
         <p>Organizações e ofertas fictícias para demonstração da experiência.</p>
       </section>
     </div>
