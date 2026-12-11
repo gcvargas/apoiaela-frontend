@@ -9,7 +9,7 @@ export default function SiteFooter() {
         <nav className="flex flex-wrap gap-4" aria-label="Navegação do rodapé">
           <Link className="no-underline" to="/">Início</Link>
           <Link className="no-underline" to="/apoio">Apoio gratuito</Link>
-          <Link className="no-underline" to="/servicos-e-vagas">Serviços e oportunidades</Link>
+          <Link className="no-underline" to="/servicos-e-vagas">Vagas</Link>
         </nav>
         <small className="border-t border-line pt-3 md:col-span-full">© {new Date().getFullYear()} ApoiaEla</small>
       </div>
