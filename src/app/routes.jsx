@@ -10,6 +10,8 @@ import MyOffersPage from '../features/offers/pages/MyOffersPage.jsx';
 import LoginPage from '../features/accounts/pages/LoginPage.jsx';
 import SignUpPage from '../features/accounts/pages/SignUpPage.jsx';
 import ModerationQueuePage from '../features/moderation/pages/ModerationQueuePage.jsx';
+import JobDetailPage from '../features/offers/pages/JobDetailPage.jsx';
+import ServiceDetailPage from '../features/offers/pages/ServiceDetailPage.jsx';
 
 export default function AppRoutes() {
   return (
@@ -19,6 +21,8 @@ export default function AppRoutes() {
         <Route index element={<HomePage />} />
         <Route path="apoio" element={<SupportListPage />} />
         <Route path="apoio/:id" element={<SupportDetailPage />} />
+        <Route path="servicos-e-vagas/servicos/:id" element={<ServiceDetailPage />} />
+        <Route path="servicos-e-vagas/vagas/:id" element={<JobDetailPage />} />
         <Route path="servicos-e-vagas" element={<OfferCatalogPage />} />
         <Route path="servicos-e-vagas/:id" element={<OfferDetailPage />} />
 
