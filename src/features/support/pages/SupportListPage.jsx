@@ -5,7 +5,7 @@ import { categories } from '../categories.js';
 import SupportCard from '../components/SupportCard.jsx';
 import useSupportPrograms from '../hooks/useSupportPrograms.js';
 import { button, card, eyebrow, grid, hero, heroTitle, input, label, layout, page } from '../../../shared/styles/catalog.js';
-
+ 
 export default function SupportListPage() {
   const [params, setParams] = useSearchParams();
   const city = params.get('city') || '';
@@ -18,6 +18,9 @@ export default function SupportListPage() {
     (!type || program.type === type) &&
     [program.title, program.description, program.institution].join(' ').toLocaleLowerCase('pt-BR').includes(keyword.toLocaleLowerCase('pt-BR'))
   );
+  // US12: com cidade filtrada, a API devolve os recursos da cidade e também os canais nacionais.
+  const localPrograms = programs.filter((program) => program.coverageType !== 'NATIONAL');
+  const nationalPrograms = programs.filter((program) => program.coverageType === 'NATIONAL');
   function apply(event) {
     event.preventDefault();
     const next = new URLSearchParams();
@@ -52,14 +55,28 @@ export default function SupportListPage() {
         <button className={button}>Aplicar filtros</button>
         <button className={button} type="button" onClick={(event) => { event.currentTarget.form.reset(); setParams({}); }}>Limpar filtros</button>
       </form>
-      <section>
+      <section className="grid content-start gap-5 *:m-0">
         <h2>Recursos para o seu momento</h2>
         {loading && <p role="status">Buscando recursos…</p>}
         {error && <div role="alert"><p>Não foi possível carregar os recursos. Seus filtros foram mantidos.</p><button className={button} onClick={retry}>Tentar novamente</button></div>}
-        {data && <p role="status">{programs.length ? programs.length + ' recursos encontrados' : 'Ainda não encontramos essa combinação.'}</p>}
-        <div className={grid}>{programs.map((program) => <SupportCard key={program.id} program={program} />)}</div>
+        {data && <p role="status">{programs.length === 1 ? '1 recurso encontrado' : programs.length ? programs.length + ' recursos encontrados' : 'Ainda não encontramos essa combinação.'}</p>}
+        {data && !city && <div className={grid}>{programs.map((program) => <SupportCard key={program.id} program={program} />)}</div>}
+        {data && city && programs.length > 0 && <>
+          <section className="grid gap-3 *:m-0">
+            <h3>Em {city}</h3>
+            {localPrograms.length
+              ? <div className={grid}>{localPrograms.map((program) => <SupportCard key={program.id} program={program} />)}</div>
+              : <p>Ainda não encontramos recursos em {city}. Os canais nacionais abaixo atendem todo o Brasil.</p>}
+          </section>
+          {nationalPrograms.length > 0 && <section className="grid gap-3 *:m-0">
+            <h3>Canais nacionais</h3>
+            <p>Atendem em todo o Brasil, inclusive em {city}.</p>
+            <div className={grid}>{nationalPrograms.map((program) => <SupportCard key={program.id} program={program} />)}</div>
+          </section>}
+        </>}
         <p><Link to={'/servicos-e-vagas?' + offerParams}>Ver serviços de profissionais e ONGs →</Link></p>
       </section>
     </div>
   </section>;
 }
+ 
