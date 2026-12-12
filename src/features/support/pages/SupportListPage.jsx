@@ -74,7 +74,7 @@ export default function SupportListPage() {
             <div className={grid}>{nationalPrograms.map((program) => <SupportCard key={program.id} program={program} />)}</div>
           </section>}
         </>}
-        <p><Link to={'/servicos-e-vagas?' + offerParams}>Ver serviços de profissionais e ONGs →</Link></p>
+        <p><Link to={'/servicos-e-vagas?' + offerParams}>Ver vagas de emprego →</Link></p>
       </section>
     </div>
   </section>;
