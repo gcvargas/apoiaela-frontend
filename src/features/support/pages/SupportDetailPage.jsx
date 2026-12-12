@@ -10,7 +10,7 @@ export default function SupportDetailPage() {
   const { data, loading, error, retry } = useSupportPrograms(load);
   const website = /^https?:\/\//i.test(data?.website || '') ? data.website : null;
   return <section className={page}>
-    <Link to="/apoio">← Voltar para apoio gratuito</Link>
+    <Link to="/apoio">Voltar para apoio gratuito</Link>
     {loading && <p role="status">Carregando recurso…</p>}
     {error?.status === 404 && <h1>Recurso indisponível</h1>}
     {error && error.status !== 404 && <div role="alert"><p>Não foi possível abrir o recurso.</p><button className={button} onClick={retry}>Tentar novamente</button></div>}

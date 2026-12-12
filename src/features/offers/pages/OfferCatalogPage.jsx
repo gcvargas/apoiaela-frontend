@@ -48,7 +48,7 @@ export default function OfferCatalogPage() {
             : 'Ainda não há vagas publicadas. Volte em breve.'}
         </p>}
         {jobs.length > 0 && <div className={grid}>{jobs.map((job) => <JobCard key={job.id} job={job} />)}</div>}
-        <p><Link to={'/apoio?' + supportParams}>Ver apoio gratuito →</Link></p>
+        <p><Link to={'/apoio?' + supportParams}>Ver apoio gratuito</Link></p>
       </section>
     </div>
   </section>;

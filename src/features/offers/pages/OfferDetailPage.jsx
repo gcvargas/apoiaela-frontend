@@ -8,7 +8,7 @@ export default function OfferDetailPage() {
   const [interestedOffer, setInterestedOffer] = useState(null);
   const offer = mockOffers.find((item) => item.id === id);
   return <section className={page}>
-    <Link to="/servicos-e-vagas">← Voltar para serviços e oportunidades</Link>
+    <Link to="/servicos-e-vagas">Voltar para serviços e oportunidades</Link>
     {!offer ? <h1>Oportunidade indisponível</h1> : <>
       <header className={hero}><small className={eyebrow}>{offer.type}</small><h1 className={heroTitle}>{offer.title}</h1><p>{offer.institution} · {offer.mode} · {offer.city || 'Todo o Brasil'}</p></header>
       <div className={layout}>

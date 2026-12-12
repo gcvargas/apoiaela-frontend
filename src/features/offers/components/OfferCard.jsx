@@ -8,6 +8,6 @@ export default function OfferCard({ offer }) {
     <p>{offer.institution}</p>
     <p>{offer.description}</p>
     <p>{offer.mode} · {offer.city || 'Todo o Brasil'}</p>
-    <Link to={'/servicos-e-vagas/' + offer.id}>Visualizar detalhes →</Link>
+    <Link to={'/servicos-e-vagas/' + offer.id}>Visualizar detalhes</Link>
   </article>;
 }

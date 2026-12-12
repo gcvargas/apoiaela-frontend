@@ -9,7 +9,7 @@ export default function OfferDetails({ kind, request }) {
   const unavailable = error?.status === 404 || error?.status === 400;
 
   return <section className={page}>
-    <Link to="/servicos-e-vagas">← Voltar para serviços e vagas</Link>
+    <Link to="/servicos-e-vagas">Voltar para serviços e vagas</Link>
 
     {loading && <p role="status">{isJob ? 'Carregando vaga…' : 'Carregando serviço…'}</p>}
 
