@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { volunteerSupportAreas } from '../../support/categories.js';
-import { getCurrentAccount, registerVolunteer, signIn } from '../api.js';
+import { getCurrentAccount, registerCompany, registerVolunteer, signIn } from '../api.js';
 
 const panel = 'rounded-2xl p-[clamp(1.25rem,5vw,3rem)]';
 const field = 'w-full rounded-md border border-line p-[0.65rem]';
@@ -10,16 +10,22 @@ const button = 'min-h-11 cursor-pointer rounded-md bg-primary text-white';
 export default function AccountForm({ signup = false }) {
   const [params] = useSearchParams();
   const volunteerFlow = params.get('perfil') === 'voluntario';
+  const companyFlow = params.get('perfil') === 'empresa';
   const registeringVolunteer = signup && volunteerFlow;
-  const selectedArea = volunteerFlow ? undefined : volunteerSupportAreas.find(({ value }) => value === params.get('area'));
+  const registeringCompany = signup && companyFlow;
+  const registeringAccount = registeringVolunteer || registeringCompany;
+  const selectedArea = volunteerFlow || companyFlow
+    ? undefined
+    : volunteerSupportAreas.find(({ value }) => value === params.get('area'));
   const accountQuery = new URLSearchParams();
   if (volunteerFlow) accountQuery.set('perfil', 'voluntario');
+  if (companyFlow) accountQuery.set('perfil', 'empresa');
   if (selectedArea) accountQuery.set('area', selectedArea.value);
   const switchAccountPath = {
     pathname: signup ? '/entrar' : '/cadastro',
     search: accountQuery.toString(),
   };
-  const signupTitle = volunteerFlow ? 'Cadastro de voluntariado' : 'Faça parte dessa rede.';
+  const signupTitle = volunteerFlow ? 'Cadastro de voluntariado' : companyFlow ? 'Cadastrar empresa' : 'Faça parte dessa rede.';
   const [showPassword, setShowPassword] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [account, setAccount] = useState(null);
@@ -32,7 +38,7 @@ export default function AccountForm({ signup = false }) {
 
     const form = event.currentTarget;
 
-    if (signup && !registeringVolunteer) {
+    if (signup && !registeringAccount) {
       form.reset();
       setShowPassword(false);
       setSubmitted(true);
@@ -50,13 +56,17 @@ export default function AccountForm({ signup = false }) {
     setIsSubmitting(true);
 
     try {
-      if (registeringVolunteer) {
-        await registerVolunteer({
-          ...credentials,
-          name: fields.get('name'),
-          area: fields.get('area'),
-          registration: fields.get('registration'),
-        });
+      if (registeringAccount) {
+        const registration = { ...credentials, name: fields.get('name') };
+        if (registeringVolunteer) {
+          await registerVolunteer({
+            ...registration,
+            area: fields.get('area'),
+            registration: fields.get('registration'),
+          });
+        } else {
+          await registerCompany({ ...registration, organizationName: fields.get('organizationName') });
+        }
         setSubmitted(true);
       } else {
         await signIn(credentials);
@@ -65,7 +75,7 @@ export default function AccountForm({ signup = false }) {
       form.reset();
       setShowPassword(false);
     } catch (error) {
-      if (registeringVolunteer) {
+      if (registeringAccount) {
         setSubmitError(
           error.status === 409
             ? 'Este e-mail já está cadastrado.'
@@ -101,7 +111,13 @@ export default function AccountForm({ signup = false }) {
           </ol>
         </>
       )}
-      {!volunteerFlow && !selectedArea && (
+      {companyFlow && (
+        <>
+          <h2>Publique vagas no ApoiaEla</h2>
+          <p>Com uma conta de empresa, você pode enviar vagas para análise.</p>
+        </>
+      )}
+      {!volunteerFlow && !companyFlow && !selectedArea && (
         <>
           <h2>Conexões que acolhem. Caminhos que fortalecem.</h2>
           <p>Um espaço para encontrar apoio e construir seu próximo capítulo.</p>
@@ -112,10 +128,10 @@ export default function AccountForm({ signup = false }) {
       <Link to="/">Voltar ao início</Link>
       <h1>{signup ? signupTitle : 'Que bom ter você aqui.'}</h1>
       {selectedArea && <p>{selectedArea.label}: {signup ? 'crie sua conta' : 'entre na sua conta'} para iniciar a solicitação.</p>}
-      {signup && !registeringVolunteer && <p>Formulário demonstrativo. Use dados fictícios.</p>}
+      {signup && !registeringAccount && <p>Formulário demonstrativo. Use dados fictícios.</p>}
       <form className="grid gap-4" onSubmit={submit}>
         {signup && <>
-          {!selectedArea && !volunteerFlow && (
+          {!selectedArea && !registeringAccount && (
             <label className="grid gap-4">
               Como você quer participar?
               <select className={field} required defaultValue="">
@@ -126,6 +142,12 @@ export default function AccountForm({ signup = false }) {
             </label>
           )}
           <label className="grid gap-4">Nome completo<input name="name" className={field} required maxLength={150} autoComplete="name" /></label>
+          {registeringCompany && (
+            <label className="grid gap-4">
+              Nome da empresa (opcional)
+              <input name="organizationName" className={field} maxLength={200} autoComplete="organization" />
+            </label>
+          )}
           {volunteerFlow && (
             <>
               <label className="grid gap-4">
@@ -178,14 +200,17 @@ export default function AccountForm({ signup = false }) {
         <button className={`${button} disabled:cursor-wait disabled:opacity-70`} disabled={isSubmitting}>
           {signup ? 'Criar minha conta' : 'Entrar na minha conta'}
         </button>
-        {isSubmitting && <p role="status">{registeringVolunteer ? 'Enviando cadastro…' : 'Entrando…'}</p>}
+        {isSubmitting && <p role="status">{registeringAccount ? 'Enviando cadastro…' : 'Entrando…'}</p>}
         {submitError && <p role="alert">{submitError}</p>}
         {account && <p role="status">Você entrou como {account.name}.</p>}
+        {account?.accountType === 'COMPANY' && <Link to="/minhas-ofertas">Cadastrar uma vaga</Link>}
         {submitted && (
           <p role="status">
             {registeringVolunteer
               ? 'Cadastro enviado. Seu perfil está pendente de aprovação.'
-              : 'Simulação concluída. A integração com contas ainda está pendente.'}
+              : registeringCompany
+                ? 'Conta da empresa criada. Entre na sua conta para cadastrar uma vaga.'
+                : 'Simulação concluída. A integração com contas ainda está pendente.'}
           </p>
         )}
       </form>

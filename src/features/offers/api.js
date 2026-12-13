@@ -16,3 +16,7 @@ export function getService(id, signal) {
 export function getJob(id, signal) {
   return apiFetch('/offers/jobs/' + encodeURIComponent(id), { signal });
 }
+
+export function submitJob(job) {
+  return apiFetch('/offers', { method: 'POST', body: { ...job, offerType: 'JOB' } });
+}

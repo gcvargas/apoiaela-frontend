@@ -32,7 +32,8 @@ export default function OfferCatalogPage() {
   return <section className={page}>
     <header className={hero}>
       <h1 className={heroTitle}>Novas possibilidades para o seu caminho.</h1>
-      <p>Encontre vagas de emprego publicadas por empresas e organizações.</p>
+      <p>Encontre vagas de emprego publicadas por empresas.</p>
+      <Link to="/minhas-ofertas">Cadastrar uma vaga</Link>
     </header>
     <div className={layout}>
       <OfferFilters key={params.toString()} city={city} category={category} categories={categories}
