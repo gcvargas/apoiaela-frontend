@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { volunteerSupportAreas } from '../../support/categories.js';
+import { getCurrentAccount, signIn } from '../api.js';
 
 const panel = 'rounded-2xl p-[clamp(1.25rem,5vw,3rem)]';
 const field = 'w-full rounded-md border border-line p-[0.65rem]';
@@ -20,11 +21,45 @@ export default function AccountForm({ signup = false }) {
   const signupTitle = volunteerFlow ? 'Cadastro de voluntariado' : 'Faça parte dessa rede.';
   const [showPassword, setShowPassword] = useState(false);
   const [submitted, setSubmitted] = useState(false);
-  function submit(event) {
+  const [account, setAccount] = useState(null);
+  const [loginError, setLoginError] = useState('');
+  const [isLoggingIn, setIsLoggingIn] = useState(false);
+
+  async function submit(event) {
     event.preventDefault();
-    event.currentTarget.reset();
-    setShowPassword(false);
-    setSubmitted(true);
+    const form = event.currentTarget;
+
+    if (signup) {
+      form.reset();
+      setShowPassword(false);
+      setSubmitted(true);
+      return;
+    }
+
+    if (isLoggingIn) return;
+
+    const fields = new FormData(form);
+    setAccount(null);
+    setLoginError('');
+    setIsLoggingIn(true);
+
+    try {
+      await signIn({
+        email: fields.get('email'),
+        password: fields.get('password'),
+      });
+      form.reset();
+      setShowPassword(false);
+      setAccount(await getCurrentAccount());
+    } catch (error) {
+      setLoginError(
+        error.status === 401
+          ? 'Não foi possível entrar. Confira seu e-mail e sua senha.'
+          : 'Não foi possível acessar sua conta agora. Tente novamente.',
+      );
+    } finally {
+      setIsLoggingIn(false);
+    }
   }
   return <div className="grid gap-4 md:grid-cols-[2fr_3fr]">
     <aside className={`${panel} bg-primary-dark text-white`}>
@@ -56,7 +91,7 @@ export default function AccountForm({ signup = false }) {
       <Link to="/">Voltar ao início</Link>
       <h1>{signup ? signupTitle : 'Que bom ter você aqui.'}</h1>
       {selectedArea && <p>{selectedArea.label}: {signup ? 'crie sua conta' : 'entre na sua conta'} para iniciar a solicitação.</p>}
-      <p>Formulário demonstrativo. Use dados fictícios.</p>
+      {signup && <p>Formulário demonstrativo. Use dados fictícios.</p>}
       <form className="grid gap-4" onSubmit={submit}>
         {signup && <>
           {!selectedArea && !volunteerFlow && (
@@ -87,12 +122,13 @@ export default function AccountForm({ signup = false }) {
             </>
           )}
         </>}
-        <label className="grid gap-4">E-mail<input className={field} type="email" required autoComplete="email" /></label>
+        <label className="grid gap-4">E-mail<input name="email" className={field} type="email" required autoComplete="email" /></label>
         <div className="grid gap-4">
           <label htmlFor="account-password">Senha</label>
           <div className="relative">
             <input
               id="account-password"
+              name="password"
               className={`${field} min-h-11 pr-12 [&::-ms-reveal]:hidden`}
               type={showPassword ? 'text' : 'password'}
               required
@@ -118,7 +154,12 @@ export default function AccountForm({ signup = false }) {
         </div>
         {signup && <small id="password-hint">Use pelo menos 8 caracteres, incluindo uma letra e um número.</small>}
         {signup && <label className="grid gap-4"><span><input type="checkbox" required /> Confirmo que estou usando dados fictícios.</span></label>}
-        <button className={button}>{signup ? 'Criar minha conta' : 'Entrar na minha conta'}</button>
+        <button className={`${button} disabled:cursor-wait disabled:opacity-70`} disabled={isLoggingIn}>
+          {signup ? 'Criar minha conta' : 'Entrar na minha conta'}
+        </button>
+        {isLoggingIn && <p role="status">Entrando…</p>}
+        {loginError && <p role="alert">{loginError}</p>}
+        {account && <p role="status">Você entrou como {account.name}.</p>}
         {submitted && <p role="status">Simulação concluída. A integração com contas ainda está pendente.</p>}
       </form>
       <Link className="mt-4 inline-block" to={switchAccountPath}>{signup ? 'Já tem uma conta? Entrar' : 'Criar conta gratuita'}</Link>
