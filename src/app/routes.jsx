@@ -4,6 +4,8 @@ import HomePage from './HomePage.jsx';
 import NotFoundPage from './NotFoundPage.jsx';
 import SupportListPage from '../features/support/pages/SupportListPage.jsx';
 import SupportDetailPage from '../features/support/pages/SupportDetailPage.jsx';
+import MySupportRequestsPage from '../features/support/pages/MySupportRequestsPage.jsx';
+import VolunteerQueuePage from '../features/support/pages/VolunteerQueuePage.jsx';
 import OfferCatalogPage from '../features/offers/pages/OfferCatalogPage.jsx';
 import OfferDetailPage from '../features/offers/pages/OfferDetailPage.jsx';
 import MyOffersPage from '../features/offers/pages/MyOffersPage.jsx';
@@ -29,6 +31,8 @@ export default function AppRoutes() {
         {/* Contas (RF09) */}
         <Route path="entrar" element={<LoginPage />} />
         <Route path="cadastro" element={<SignUpPage />} />
+        <Route path="minhas-solicitacoes" element={<MySupportRequestsPage />} />
+        <Route path="fila-de-atendimento" element={<VolunteerQueuePage />} />
 
         {/* Área do ofertante (RF10, RF11) */}
         <Route path="minhas-ofertas" element={<MyOffersPage />} />

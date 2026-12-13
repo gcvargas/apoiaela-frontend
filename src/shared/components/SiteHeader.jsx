@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
-import { NavLink, useSearchParams } from 'react-router-dom';
+import { NavLink, useNavigate, useSearchParams } from 'react-router-dom';
+import { useAccountSession } from '../../features/accounts/AccountSession.jsx';
 
 const link = 'navigation-link-highlight text-sm max-md:inline-flex max-md:min-h-11 max-md:items-center';
 const navLink = ({ isActive }) =>
@@ -7,6 +8,10 @@ const navLink = ({ isActive }) =>
 
 export default function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [isSigningOut, setIsSigningOut] = useState(false);
+  const [logoutError, setLogoutError] = useState('');
+  const { account, logout } = useAccountSession();
+  const navigate = useNavigate();
   const menuButton = useRef(null);
   // US23: ao trocar de área pública, cidade e categoria seguem na URL.
   const [params] = useSearchParams();
@@ -27,6 +32,32 @@ export default function SiteHeader() {
       menuButton.current?.focus();
     }
   }
+
+  async function handleLogout() {
+    if (isSigningOut) return;
+    setIsSigningOut(true);
+    setLogoutError('');
+    try {
+      await logout();
+      closeMenu();
+      navigate('/', { replace: true });
+    } catch {
+      setLogoutError('Não foi possível sair da conta. Tente novamente.');
+    } finally {
+      setIsSigningOut(false);
+    }
+  }
+
+  const logoutButton = account && (
+    <button
+      type="button"
+      className={`${link} w-fit cursor-pointer text-muted disabled:opacity-70`}
+      onClick={handleLogout}
+      disabled={isSigningOut}
+    >
+      {isSigningOut ? 'Saindo…' : 'Sair'}
+    </button>
+  );
 
   return (
     <header className="border-b border-line bg-surface">
@@ -62,7 +93,7 @@ export default function SiteHeader() {
           <NavLink end to="/" className={navLink} onClick={closeMenu}>Início</NavLink>
           <NavLink to={'/apoio' + query} className={navLink} onClick={closeMenu}>Apoio gratuito</NavLink>
           <NavLink to={'/servicos-e-vagas' + query} className={navLink} onClick={closeMenu}>Vagas</NavLink>
-          <NavLink to="/entrar" className={navLink} onClick={closeMenu}>Entrar</NavLink>
+          {account === null ? <NavLink to="/entrar" className={navLink} onClick={closeMenu}>Entrar</NavLink> : logoutButton}
         </nav>
         <nav
           className="hidden max-w-full items-center gap-4 py-2 md:flex md:whitespace-nowrap"
@@ -73,9 +104,10 @@ export default function SiteHeader() {
           <NavLink to={'/servicos-e-vagas' + query} className={navLink}>Vagas</NavLink>
         </nav>
         <div className="ml-auto hidden items-center gap-4 whitespace-nowrap md:flex">
-          <NavLink to="/entrar" className={`${link} text-muted no-underline`}>Entrar</NavLink>
+          {account === null ? <NavLink to="/entrar" className={`${link} text-muted no-underline`}>Entrar</NavLink> : logoutButton}
         </div>
       </div>
+      {logoutError && <p role="alert" className="mx-auto w-[calc(100%-2rem)] max-w-content text-sm">{logoutError}</p>}
     </header>
   );
 }
