@@ -18,5 +18,5 @@ export function getJob(id, signal) {
 }
 
 export function submitJob(job) {
-  return apiFetch('/offers', { method: 'POST', body: { ...job, offerType: 'JOB' } });
+  return apiFetch('/offers', { method: 'POST', body: { ...job, offerType: 'JOB', category: 'EMPLOYMENT' } });
 }
