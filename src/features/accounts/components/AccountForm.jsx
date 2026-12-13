@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { volunteerSupportAreas } from '../../support/categories.js';
-import { getCurrentAccount, signIn } from '../api.js';
+import { getCurrentAccount, registerVolunteer, signIn } from '../api.js';
 
 const panel = 'rounded-2xl p-[clamp(1.25rem,5vw,3rem)]';
 const field = 'w-full rounded-md border border-line p-[0.65rem]';
@@ -10,6 +10,7 @@ const button = 'min-h-11 cursor-pointer rounded-md bg-primary text-white';
 export default function AccountForm({ signup = false }) {
   const [params] = useSearchParams();
   const volunteerFlow = params.get('perfil') === 'voluntario';
+  const registeringVolunteer = signup && volunteerFlow;
   const selectedArea = volunteerFlow ? undefined : volunteerSupportAreas.find(({ value }) => value === params.get('area'));
   const accountQuery = new URLSearchParams();
   if (volunteerFlow) accountQuery.set('perfil', 'voluntario');
@@ -22,43 +23,63 @@ export default function AccountForm({ signup = false }) {
   const [showPassword, setShowPassword] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [account, setAccount] = useState(null);
-  const [loginError, setLoginError] = useState('');
-  const [isLoggingIn, setIsLoggingIn] = useState(false);
+  const [submitError, setSubmitError] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   async function submit(event) {
     event.preventDefault();
+    if (isSubmitting) return;
+
     const form = event.currentTarget;
 
-    if (signup) {
+    if (signup && !registeringVolunteer) {
       form.reset();
       setShowPassword(false);
       setSubmitted(true);
       return;
     }
 
-    if (isLoggingIn) return;
-
     const fields = new FormData(form);
+    const credentials = {
+      email: fields.get('email'),
+      password: fields.get('password'),
+    };
     setAccount(null);
-    setLoginError('');
-    setIsLoggingIn(true);
+    setSubmitted(false);
+    setSubmitError('');
+    setIsSubmitting(true);
 
     try {
-      await signIn({
-        email: fields.get('email'),
-        password: fields.get('password'),
-      });
+      if (registeringVolunteer) {
+        await registerVolunteer({
+          ...credentials,
+          name: fields.get('name'),
+          area: fields.get('area'),
+          registration: fields.get('registration'),
+        });
+        setSubmitted(true);
+      } else {
+        await signIn(credentials);
+        setAccount(await getCurrentAccount());
+      }
       form.reset();
       setShowPassword(false);
-      setAccount(await getCurrentAccount());
     } catch (error) {
-      setLoginError(
-        error.status === 401
-          ? 'Não foi possível entrar. Confira seu e-mail e sua senha.'
-          : 'Não foi possível acessar sua conta agora. Tente novamente.',
-      );
+      if (registeringVolunteer) {
+        setSubmitError(
+          error.status === 409
+            ? 'Este e-mail já está cadastrado.'
+            : 'Não foi possível enviar seu cadastro. Confira os dados e tente novamente.',
+        );
+      } else {
+        setSubmitError(
+          error.status === 401
+            ? 'Não foi possível entrar. Confira seu e-mail e sua senha.'
+            : 'Não foi possível acessar sua conta agora. Tente novamente.',
+        );
+      }
     } finally {
-      setIsLoggingIn(false);
+      setIsSubmitting(false);
     }
   }
   return <div className="grid gap-4 md:grid-cols-[2fr_3fr]">
@@ -91,7 +112,7 @@ export default function AccountForm({ signup = false }) {
       <Link to="/">Voltar ao início</Link>
       <h1>{signup ? signupTitle : 'Que bom ter você aqui.'}</h1>
       {selectedArea && <p>{selectedArea.label}: {signup ? 'crie sua conta' : 'entre na sua conta'} para iniciar a solicitação.</p>}
-      {signup && <p>Formulário demonstrativo. Use dados fictícios.</p>}
+      {signup && !registeringVolunteer && <p>Formulário demonstrativo. Use dados fictícios.</p>}
       <form className="grid gap-4" onSubmit={submit}>
         {signup && <>
           {!selectedArea && !volunteerFlow && (
@@ -104,7 +125,7 @@ export default function AccountForm({ signup = false }) {
               </select>
             </label>
           )}
-          <label className="grid gap-4">Nome completo<input className={field} required autoComplete="name" /></label>
+          <label className="grid gap-4">Nome completo<input name="name" className={field} required maxLength={150} autoComplete="name" /></label>
           {volunteerFlow && (
             <>
               <label className="grid gap-4">
@@ -154,13 +175,19 @@ export default function AccountForm({ signup = false }) {
         </div>
         {signup && <small id="password-hint">Use pelo menos 8 caracteres, incluindo uma letra e um número.</small>}
         {signup && <label className="grid gap-4"><span><input type="checkbox" required /> Confirmo que estou usando dados fictícios.</span></label>}
-        <button className={`${button} disabled:cursor-wait disabled:opacity-70`} disabled={isLoggingIn}>
+        <button className={`${button} disabled:cursor-wait disabled:opacity-70`} disabled={isSubmitting}>
           {signup ? 'Criar minha conta' : 'Entrar na minha conta'}
         </button>
-        {isLoggingIn && <p role="status">Entrando…</p>}
-        {loginError && <p role="alert">{loginError}</p>}
+        {isSubmitting && <p role="status">{registeringVolunteer ? 'Enviando cadastro…' : 'Entrando…'}</p>}
+        {submitError && <p role="alert">{submitError}</p>}
         {account && <p role="status">Você entrou como {account.name}.</p>}
-        {submitted && <p role="status">Simulação concluída. A integração com contas ainda está pendente.</p>}
+        {submitted && (
+          <p role="status">
+            {registeringVolunteer
+              ? 'Cadastro enviado. Seu perfil está pendente de aprovação.'
+              : 'Simulação concluída. A integração com contas ainda está pendente.'}
+          </p>
+        )}
       </form>
       <Link className="mt-4 inline-block" to={switchAccountPath}>{signup ? 'Já tem uma conta? Entrar' : 'Criar conta gratuita'}</Link>
     </section>

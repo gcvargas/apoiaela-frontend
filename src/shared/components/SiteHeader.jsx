@@ -58,8 +58,9 @@ export default function SiteHeader() {
           aria-label="Navegação principal"
           onKeyDown={handleMenuKeyDown}
         >
-          <NavLink to={'/apoio' + query} className={navLink} onClick={closeMenu}>Apoio gratuito</NavLink>
+        
           <NavLink end to="/" className={navLink} onClick={closeMenu}>Início</NavLink>
+          <NavLink to={'/apoio' + query} className={navLink} onClick={closeMenu}>Apoio gratuito</NavLink>
           <NavLink to={'/servicos-e-vagas' + query} className={navLink} onClick={closeMenu}>Vagas</NavLink>
           <NavLink to="/entrar" className={navLink} onClick={closeMenu}>Entrar</NavLink>
         </nav>

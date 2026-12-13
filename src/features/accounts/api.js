@@ -9,3 +9,7 @@ export function signIn(credentials) {
 export function getCurrentAccount() {
   return apiFetch('/accounts/me');
 }
+
+export function registerVolunteer(registration) {
+  return apiFetch('/volunteers', { method: 'POST', body: registration });
+}
