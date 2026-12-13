@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { button, card, input, label } from '../../../shared/styles/catalog.js';
-import { categories } from '../../support/categories.js';
 import { submitJob } from '../api.js';
 import { modalities } from '../labels.js';
 
@@ -32,7 +31,6 @@ export default function JobSubmissionForm() {
     try {
       const job = await submitJob({
         title: fields.get('title').trim(),
-        category: fields.get('category'),
         description: fields.get('description').trim(),
         requirements: fields.get('requirements').trim(),
         modality,
@@ -62,13 +60,6 @@ export default function JobSubmissionForm() {
       <label className={label}>
         Título da vaga
         <input className={input} name="title" required maxLength={150} />
-      </label>
-      <label className={label}>
-        Categoria
-        <select className={input} name="category" defaultValue="" required>
-          <option value="" disabled>Selecione uma categoria</option>
-          {Object.entries(categories).map(([value, name]) => <option key={value} value={value}>{name}</option>)}
-        </select>
       </label>
       <label className={label}>
         Descrição
