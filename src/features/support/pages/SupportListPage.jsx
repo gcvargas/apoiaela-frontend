@@ -43,14 +43,14 @@ export default function SupportListPage() {
         {volunteerSupportAreas.map(({ value, action }) => (
           <Link
             key={value}
-            className={`${button} inline-flex items-center text-white! no-underline`}
-            to={`/entrar?area=${value}`}
+            className={`${button} inline-flex items-center text-white! no-underline hover:bg-primary-dark hover:ring-4 hover:ring-focus focus-visible:bg-primary-dark motion-safe:transition-[background-color,box-shadow] motion-safe:duration-150`}
+            to={`/minhas-solicitacoes?area=${value}`}
           >
             {action}
           </Link>
         ))}
       </div>
-      <p>Depois de enviar seu pedido, você pode acompanhar o status em Minhas solicitações.</p>
+      <Link to="/minhas-solicitacoes">Acompanhar meus pedidos</Link>
     </section>
     <section className="grid gap-4" aria-labelledby="support-programs-title">
       <header className="grid gap-2 *:m-0">
