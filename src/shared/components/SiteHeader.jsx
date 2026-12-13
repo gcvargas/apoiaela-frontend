@@ -1,10 +1,13 @@
+import { useRef, useState } from 'react';
 import { NavLink, useSearchParams } from 'react-router-dom';
 
-const link = 'text-sm no-underline max-md:inline-flex max-md:min-h-11 max-md:items-center';
+const link = 'navigation-link-highlight text-sm max-md:inline-flex max-md:min-h-11 max-md:items-center';
 const navLink = ({ isActive }) =>
-  `${link} ${isActive ? 'text-primary underline underline-offset-[0.35rem]' : 'text-muted'}`;
+  `${link} ${isActive ? 'text-primary underline underline-offset-[0.35rem]' : 'text-muted no-underline'}`;
 
 export default function SiteHeader() {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuButton = useRef(null);
   // US23: ao trocar de área pública, cidade e categoria seguem na URL.
   const [params] = useSearchParams();
   const kept = new URLSearchParams();
@@ -13,24 +16,64 @@ export default function SiteHeader() {
   }
   const query = kept.size ? '?' + kept : '';
 
+  function closeMenu() {
+    setMenuOpen(false);
+  }
+
+  function handleMenuKeyDown(event) {
+    if (event.key === 'Escape' && menuOpen) {
+      event.preventDefault();
+      closeMenu();
+      menuButton.current?.focus();
+    }
+  }
+
   return (
     <header className="border-b border-line bg-surface">
-      <div className="mx-auto flex w-[calc(100%-2rem)] max-w-content flex-wrap items-center gap-3 py-3 md:min-h-16 md:flex-nowrap md:justify-between">
-        <NavLink to="/" className="flex-[1_0_100%] text-[1.25rem] font-bold text-primary no-underline md:flex-none">
-          ApoiaEla
+      <div className="mx-auto flex w-[calc(100%-2rem)] max-w-content flex-wrap items-center justify-between gap-3 py-3 md:min-h-16 md:flex-nowrap">
+        <NavLink
+          to="/"
+          className="flex-none font-['Bricolage_Grotesque',sans-serif] text-[1.65rem] font-extrabold leading-none tracking-tight text-primary no-underline"
+          onClick={closeMenu}
+        >
+          apoiaEla
         </NavLink>
+        <button
+          ref={menuButton}
+          type="button"
+          className="navigation-link-highlight inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm font-semibold text-primary-dark md:hidden"
+          aria-controls="mobile-navigation"
+          aria-expanded={menuOpen}
+          onClick={() => setMenuOpen((open) => !open)}
+          onKeyDown={handleMenuKeyDown}
+        >
+          <svg className="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+            <path d={menuOpen ? 'M6 6l12 12M18 6L6 18' : 'M4 6h16M4 12h16M4 18h16'} />
+          </svg>
+          Menu
+        </button>
         <nav
-          className="flex max-w-full flex-wrap items-center gap-4 py-2 md:flex-nowrap md:whitespace-nowrap"
+          id="mobile-navigation"
+          className={`${menuOpen ? 'grid' : 'hidden'} basis-full gap-1 border-t border-line pt-2 md:hidden`}
+          aria-label="Navegação principal"
+          onKeyDown={handleMenuKeyDown}
+        >
+        
+          <NavLink end to="/" className={navLink} onClick={closeMenu}>Início</NavLink>
+          <NavLink to={'/apoio' + query} className={navLink} onClick={closeMenu}>Apoio gratuito</NavLink>
+          <NavLink to={'/servicos-e-vagas' + query} className={navLink} onClick={closeMenu}>Vagas</NavLink>
+          <NavLink to="/entrar" className={navLink} onClick={closeMenu}>Entrar</NavLink>
+        </nav>
+        <nav
+          className="hidden max-w-full items-center gap-4 py-2 md:flex md:whitespace-nowrap"
           aria-label="Navegação principal"
         >
           <NavLink end to="/" className={navLink}>Início</NavLink>
           <NavLink to={'/apoio' + query} className={navLink}>Apoio gratuito</NavLink>
           <NavLink to={'/servicos-e-vagas' + query} className={navLink}>Vagas</NavLink>
-          <NavLink to="/#sobre" className={`${link} text-muted`}>Sobre</NavLink>
         </nav>
-        <div className="ml-auto flex items-center gap-4 whitespace-nowrap">
-          <NavLink to="/entrar" className={`${link} text-muted`}>Entrar</NavLink>
-          <NavLink to="/cadastro" className={`${link} rounded-md bg-primary px-3 py-2 text-surface`}>Cadastrar</NavLink>
+        <div className="ml-auto hidden items-center gap-4 whitespace-nowrap md:flex">
+          <NavLink to="/entrar" className={`${link} text-muted no-underline`}>Entrar</NavLink>
         </div>
       </div>
     </header>

@@ -8,6 +8,6 @@ export default function JobCard({ job }) {
     <small className={eyebrow}>Vaga de emprego · {categories[job.category] ?? job.category}</small>
     <h3>{job.title}</h3>
     <p>{[job.providerName, modalities[job.modality] ?? job.modality, formatLocation(job)].filter(Boolean).join(' · ')}</p>
-    <Link to={'/servicos-e-vagas/vagas/' + job.id}>Visualizar detalhes →</Link>
+    <Link to={'/servicos-e-vagas/vagas/' + job.id}>Visualizar detalhes</Link>
   </article>;
 }
