@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { volunteerSupportAreas } from '../../support/categories.js';
-import { getCurrentAccount, registerCompany, registerVolunteer, signIn } from '../api.js';
+import { useAccountSession } from '../AccountSession.jsx';
+import { registerApplicant, registerCompany, registerVolunteer } from '../api.js';
 
 const panel = 'rounded-2xl p-[clamp(1.25rem,5vw,3rem)]';
 const field = 'w-full rounded-md border border-line p-[0.65rem]';
@@ -9,14 +10,18 @@ const button = 'min-h-11 cursor-pointer rounded-md bg-primary text-white';
 
 export default function AccountForm({ signup = false }) {
   const [params] = useSearchParams();
+  const navigate = useNavigate();
+  const { account: currentAccount, login } = useAccountSession();
+  const account = signup ? null : currentAccount;
   const volunteerFlow = params.get('perfil') === 'voluntario';
   const companyFlow = params.get('perfil') === 'empresa';
   const registeringVolunteer = signup && volunteerFlow;
   const registeringCompany = signup && companyFlow;
-  const registeringAccount = registeringVolunteer || registeringCompany;
   const selectedArea = volunteerFlow || companyFlow
     ? undefined
     : volunteerSupportAreas.find(({ value }) => value === params.get('area'));
+  const registeringApplicant = signup && Boolean(selectedArea);
+  const registeringAccount = registeringVolunteer || registeringCompany || registeringApplicant;
   const accountQuery = new URLSearchParams();
   if (volunteerFlow) accountQuery.set('perfil', 'voluntario');
   if (companyFlow) accountQuery.set('perfil', 'empresa');
@@ -25,10 +30,10 @@ export default function AccountForm({ signup = false }) {
     pathname: signup ? '/entrar' : '/cadastro',
     search: accountQuery.toString(),
   };
-  const signupTitle = volunteerFlow ? 'Cadastro de voluntariado' : companyFlow ? 'Cadastrar empresa' : 'Faça parte dessa rede.';
+  const signupTitle = volunteerFlow ? 'Cadastro de voluntariado' : companyFlow ? 'Cadastrar empresa' : selectedArea ? 'Crie sua conta para solicitar apoio' : 'Faça parte dessa rede.';
+  const requestsPath = selectedArea ? '/minhas-solicitacoes?area=' + selectedArea.value : '/minhas-solicitacoes';
   const [showPassword, setShowPassword] = useState(false);
   const [submitted, setSubmitted] = useState(false);
-  const [account, setAccount] = useState(null);
   const [submitError, setSubmitError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -50,7 +55,6 @@ export default function AccountForm({ signup = false }) {
       email: fields.get('email'),
       password: fields.get('password'),
     };
-    setAccount(null);
     setSubmitted(false);
     setSubmitError('');
     setIsSubmitting(true);
@@ -64,13 +68,18 @@ export default function AccountForm({ signup = false }) {
             area: fields.get('area'),
             registration: fields.get('registration'),
           });
-        } else {
+        } else if (registeringCompany) {
           await registerCompany({ ...registration, organizationName: fields.get('organizationName') });
+        } else {
+          await registerApplicant(registration);
         }
         setSubmitted(true);
       } else {
-        await signIn(credentials);
-        setAccount(await getCurrentAccount());
+        const current = await login(credentials);
+        if (current.accountType === 'APPLICANT' && selectedArea) {
+          navigate(requestsPath, { replace: true });
+          return;
+        }
       }
       form.reset();
       setShowPassword(false);
@@ -196,7 +205,6 @@ export default function AccountForm({ signup = false }) {
           </div>
         </div>
         {signup && <small id="password-hint">Use pelo menos 8 caracteres, incluindo uma letra e um número.</small>}
-        {signup && <label className="grid gap-4"><span><input type="checkbox" required /> Confirmo que estou usando dados fictícios.</span></label>}
         <button className={`${button} disabled:cursor-wait disabled:opacity-70`} disabled={isSubmitting}>
           {signup ? 'Criar minha conta' : 'Entrar na minha conta'}
         </button>
@@ -204,17 +212,25 @@ export default function AccountForm({ signup = false }) {
         {submitError && <p role="alert">{submitError}</p>}
         {account && <p role="status">Você entrou como {account.name}.</p>}
         {account?.accountType === 'COMPANY' && <Link to="/minhas-ofertas">Cadastrar uma vaga</Link>}
+        {account?.accountType === 'APPLICANT' && <Link to={requestsPath}>Minhas solicitações</Link>}
+        {account?.accountType === 'VOLUNTEER' && <Link to="/fila-de-atendimento">Fila de atendimento</Link>}
+        {account?.accountType === 'ADMIN' && <Link to="/moderacao">Moderação</Link>}
+        {account && selectedArea && account.accountType !== 'APPLICANT' && (
+          <p role="alert">Para solicitar apoio, entre com uma conta de solicitante.</p>
+        )}
         {submitted && (
           <p role="status">
             {registeringVolunteer
               ? 'Cadastro enviado. Seu perfil está pendente de aprovação.'
               : registeringCompany
                 ? 'Conta da empresa criada. Entre na sua conta para cadastrar uma vaga.'
+                : registeringApplicant
+                  ? 'Sua conta foi criada. Entre para enviar seu pedido de apoio.'
                 : 'Simulação concluída. A integração com contas ainda está pendente.'}
           </p>
         )}
       </form>
-      <Link className="mt-4 inline-block" to={switchAccountPath}>{signup ? 'Já tem uma conta? Entrar' : 'Criar conta gratuita'}</Link>
+      <Link className="mt-4 inline-block" to={switchAccountPath}>{signup ? (submitted && registeringApplicant ? 'Entrar para solicitar apoio' : 'Já tem uma conta? Entrar') : 'Criar conta gratuita'}</Link>
     </section>
   </div>;
 }
